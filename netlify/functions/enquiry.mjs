@@ -1,60 +1,210 @@
+// ========================================
+// EQUIVOCAL MALAYSIA
+// BACKEND ENQUIRY PROCESSING
+// ========================================
+
 export const handler = async (event) => {
 
-    // Accept POST requests only
-    if (event.httpMethod !== "POST") {
+    // 1. STANDARD RESPONSE FUNCTION
+
+    const respond = (statusCode, success, message) => {
         return {
-            statusCode: 405,
+            statusCode,
             headers: {
                 "Content-Type": "application/json",
-                "Allow": "POST"
+                ...(statusCode === 405 ? { Allow: "POST" } : {})
             },
             body: JSON.stringify({
-                success: false,
-                message: "Method not allowed."
+                success,
+                message
             })
         };
+    };
+
+    // 2. ACCEPT POST REQUESTS ONLY
+
+    if (event.httpMethod !== "POST") {
+        return respond(405, false, "Method not allowed.");
     }
+
+    // 3. READ INCOMING DATA
+
+    let enquiry;
+
+    try {
+        enquiry = JSON.parse(event.body);
+    } catch {
+        return respond(400, false, "Invalid JSON data.");
+    }
+
+    if (!enquiry || typeof enquiry !== "object"
+        || Array.isArray(enquiry)) {
+
+        return respond(400, false, "Invalid enquiry data.");
+    }
+
+    // 4. CHECK REQUIRED FIELDS
+
+    const fields = [
+        "name",
+        "company",
+        "phone",
+        "email",
+        "industry",
+        "message"
+    ];
+
+    for (const field of fields) {
+
+        if (typeof enquiry[field] !== "string"
+            || !enquiry[field].trim()) {
+
+            return respond(
+                400,
+                false,
+                "Please complete all required fields."
+            );
+        }
+
+        enquiry[field] = enquiry[field].trim();
+    }
+
+    // 5. EXTRACT CUSTOMER INFORMATION
+
+    const {
+        name,
+        company,
+        phone,
+        email,
+        industry,
+        message
+    } = enquiry;
+
+    // 6. BACKEND VALIDATION
+
+    if (name.length < 2 || name.length > 100) {
+        return respond(400, false, "Invalid customer name.");
+    }
+
+    if (company.length < 2 || company.length > 150) {
+        return respond(400, false, "Invalid company name.");
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email.length > 254 || !emailPattern.test(email)) {
+        return respond(400, false, "Invalid email address.");
+    }
+
+    const cleanPhone = phone.replace(/[\s-]/g, "");
+
+    const phonePattern = /^(?:\+?60|0)1\d{8,9}$/;
+
+    if (!phonePattern.test(cleanPhone)) {
+        return respond(400, false, "Invalid mobile number.");
+    }
+
+    const industries = [
+        "contractor",
+        "supplier",
+        "other"
+    ];
+
+    if (!industries.includes(industry)) {
+        return respond(400, false, "Invalid industry.");
+    }
+
+    if (message.length < 10 || message.length > 2000) {
+
+        return respond(
+            400,
+            false,
+            "Message must contain 10 to 2000 characters."
+        );
+    }
+
+    // 7. RETRIEVE SUPABASE CREDENTIALS
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+
+        console.error("Missing Supabase configuration.");
+
+        return respond(
+            500,
+            false,
+            "Database configuration error."
+        );
+    }
+
+    // 8. PREPARE DATABASE RECORD
+
+    const enquiryRecord = {
+        name,
+        company,
+        phone: cleanPhone,
+        email,
+        industry,
+        message
+    };
+
+    // 9. INSERT DATA INTO SUPABASE
 
     try {
 
-        // Read incoming enquiry data
-        const enquiry = JSON.parse(event.body);
+        const databaseResponse = await fetch(
+            `${supabaseUrl}/rest/v1/enquiries`,
+            {
+                method: "POST",
 
-        // Check data structure
-        if (!enquiry || typeof enquiry !== "object"
-            || Array.isArray(enquiry)) {
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": supabaseKey,
+                    "Prefer": "return=minimal"
+                },
 
-            return {
-                statusCode: 400,
-                body: JSON.stringify({
-                    success: false,
-                    message: "Invalid enquiry data."
-                })
-            };
+                body: JSON.stringify(enquiryRecord),
+                signal: AbortSignal.timeout(10000)
+            }
+        );
+
+        // 10. HANDLE DATABASE ERRORS
+
+        if (!databaseResponse.ok) {
+
+            console.error(
+                "Database insert failed:",
+                databaseResponse.status
+            );
+
+            return respond(
+                500,
+                false,
+                "Unable to save your enquiry."
+            );
         }
 
-        // Confirm receipt
-        console.log("Enquiry received successfully.");
+        // 11. CONFIRM SUCCESSFUL STORAGE
 
-        return {
-            statusCode: 200,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                success: true,
-                message: "Enquiry received by the backend."
-            })
-        };
+        console.log("Enquiry saved to Supabase.");
+
+        return respond(
+            200,
+            true,
+            "Thank you! Your enquiry has been submitted successfully."
+        );
 
     } catch (error) {
 
-        return {
-            statusCode: 400,
-            body: JSON.stringify({
-                success: false,
-                message: "Invalid JSON data."
-            })
-        };
+        console.error("Database connection failed.");
+
+        return respond(
+            500,
+            false,
+            "Unable to confirm enquiry storage."
+        );
     }
+
 };
