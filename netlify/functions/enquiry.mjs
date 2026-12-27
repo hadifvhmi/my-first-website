@@ -125,8 +125,8 @@ export const handler = async (event) => {
 
     // 7. RETRIEVE SUPABASE CREDENTIALS
 
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SECRET_KEY;
+    const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+    const supabaseKey = process.env.SUPABASE_SECRET_KEY?.trim();
 
     if (!supabaseUrl || !supabaseKey) {
 
@@ -176,7 +176,7 @@ export const handler = async (event) => {
 
             console.error(
                 "Database insert failed:",
-                databaseResponse.status
+                `HTTP_${databaseResponse.status}`
             );
 
             return respond(
@@ -189,6 +189,93 @@ export const handler = async (event) => {
         // 11. CONFIRM SUCCESSFUL STORAGE
 
         console.log("Enquiry saved to Supabase.");
+        // ========================================
+// 12. EMAIL NOTIFICATION — RESEND
+// ========================================
+
+const resendKey = process.env.RESEND_API_KEY?.trim();
+const notificationEmail = process.env.NOTIFICATION_EMAIL?.trim();
+
+if (resendKey && notificationEmail) {
+
+    try {
+
+        const emailResponse = await fetch(
+            "https://api.resend.com/emails",
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${resendKey}`,
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    from: "EQUIVOCAL <onboarding@resend.dev>",
+
+                    to: [notificationEmail],
+
+                    subject: "EQUIVOCAL | New Business Enquiry",
+
+                    text: `
+EQUIVOCAL MALAYSIA
+
+NEW BUSINESS ENQUIRY
+
+Customer Name: ${name}
+Company: ${company}
+WhatsApp: ${cleanPhone}
+Email: ${email}
+Industry: ${industry}
+
+BUSINESS REQUIREMENTS
+
+${message}
+
+----------------------------------------
+
+This enquiry has been saved to Supabase.
+
+EQUIVOCAL
+Never by chance. Always by design.
+                    `
+                }),
+
+                signal: AbortSignal.timeout(5000)
+            }
+        );
+
+        if (emailResponse.ok) {
+
+            console.log(
+                "Email notification accepted by Resend."
+            );
+
+        } else {
+
+            console.error(
+                "Email notification failed:",
+                `HTTP_${emailResponse.status}`
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Email notification connection failed."
+        );
+
+    }
+
+} else {
+
+    console.error(
+        "Missing Resend configuration."
+    );
+
+}
 
         return respond(
             200,
