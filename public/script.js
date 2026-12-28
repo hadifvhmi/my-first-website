@@ -145,20 +145,25 @@ try {
     formMessage.className = "";
     console.log("TEST 2: Sending data to backend");
 
-    const response = await fetch(
-        "/.netlify/functions/enquiry",
-        {
-            method: "POST",
+const response = await fetch(
+    "/api/enquiry",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(enquiryData)
+    }
+);
 
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(enquiryData)
-        }
+// Handle rate limiting
+if (response.status === 429) {
+    throw new Error(
+        "Too many submissions. Please wait one minute before trying again."
     );
+}
 
-    const result = await response.json();
+const result = await response.json();
 
     if (!response.ok || !result.success) {
         throw new Error(result.message || "Submission failed.");

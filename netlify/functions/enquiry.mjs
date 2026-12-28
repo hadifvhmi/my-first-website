@@ -2,46 +2,50 @@
 // EQUIVOCAL MALAYSIA
 // BACKEND ENQUIRY PROCESSING
 // ========================================
+// RATE LIMITING CONFIGURATION
 
-export const handler = async (event) => {
-
+export const config = {
+    path: "/api/enquiry",
+    rateLimit: {
+        action: "rate_limit",
+        windowLimit: 5,
+        windowSize: 60,
+        aggregateBy: ["ip", "domain"]
+    }
+};
+export default async (request) => {
     // 1. STANDARD RESPONSE FUNCTION
 
     const respond = (statusCode, success, message) => {
-        return {
-            statusCode,
+    return new Response(
+        JSON.stringify({
+            success,
+            message
+        }),
+        {
+            status: statusCode,
             headers: {
                 "Content-Type": "application/json",
                 ...(statusCode === 405 ? { Allow: "POST" } : {})
-            },
-            body: JSON.stringify({
-                success,
-                message
-            })
-        };
-    };
-
+            }
+        }
+    );
+};
     // 2. ACCEPT POST REQUESTS ONLY
 
-    if (event.httpMethod !== "POST") {
-        return respond(405, false, "Method not allowed.");
+if (request.method !== "POST") {
+            return respond(405, false, "Method not allowed.");
     }
 
     // 3. READ INCOMING DATA
 
-    let enquiry;
+let enquiry;
 
-    try {
-        enquiry = JSON.parse(event.body);
-    } catch {
-        return respond(400, false, "Invalid JSON data.");
-    }
-
-    if (!enquiry || typeof enquiry !== "object"
-        || Array.isArray(enquiry)) {
-
-        return respond(400, false, "Invalid enquiry data.");
-    }
+try {
+    enquiry = await request.json();
+} catch {
+    return respond(400, false, "Invalid JSON data.");
+}
 
     // 4. CHECK REQUIRED FIELDS
 
