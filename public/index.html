@@ -9,6 +9,13 @@
     <title>EQUIVOCAL Malaysia</title>
 
     <link rel="stylesheet" href="style.css">
+    <!-- Cloudflare Turnstile -->
+
+<script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer>
+</script>
 </head>
 
 <body>
@@ -366,7 +373,13 @@
                     placeholder="Tell us about your requirements"
                     required
                 ></textarea>
+<!-- Human verification -->
 
+<div
+    class="cf-turnstile"
+    data-sitekey="1x00000000000000000000AA"
+    data-theme="dark">
+</div>
                 <button type="submit" class="btn-primary">
     Submit Enquiry ↗
 </button>

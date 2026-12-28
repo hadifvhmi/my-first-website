@@ -115,15 +115,28 @@ console.log("TEST 1: Form submission triggered");
 
    // Prepare enquiry data
 
+ // Get Cloudflare Turnstile verification token
+const turnstileToken = new FormData(enquiryForm)
+    .get("cf-turnstile-response");
+
+// Prevent submission without verification
+if (!turnstileToken) {
+    formMessage.textContent =
+        "Please complete the human verification.";
+    formMessage.className = "error";
+    return;
+}
+
+// Prepare enquiry data
 const enquiryData = {
     name,
     company,
     phone,
     email,
     industry,
-    message
+    message,
+    turnstileToken
 };
-
 // Send enquiry to backend
 
 try {
@@ -164,6 +177,13 @@ try {
     formMessage.className = "error";
 
     console.error("Submission error:", error);
+
+} finally {
+
+    // Reset Cloudflare Turnstile after submission
+    if (typeof window.turnstile !== "undefined") {
+        window.turnstile.reset();
+    }
 
 }
 });

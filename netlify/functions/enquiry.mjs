@@ -138,7 +138,81 @@ export const handler = async (event) => {
             "Database configuration error."
         );
     }
+// 7.1 CLOUDFLARE TURNSTILE VERIFICATION
 
+const turnstileToken = enquiry.turnstileToken;
+const turnstileSecret =
+    process.env.TURNSTILE_SECRET_KEY?.trim();
+
+// Check server configuration
+if (!turnstileSecret) {
+    console.error("Turnstile configuration missing.");
+
+    return respond(
+        500,
+        false,
+        "Verification service unavailable."
+    );
+}
+
+// Check verification token
+if (
+    typeof turnstileToken !== "string" ||
+    !turnstileToken.trim() ||
+    turnstileToken.length > 2048
+) {
+    return respond(
+        400,
+        false,
+        "Please complete the human verification."
+    );
+}
+
+// Verify token with Cloudflare
+try {
+    const verificationResponse = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                secret: turnstileSecret,
+                response: turnstileToken
+            }),
+            signal: AbortSignal.timeout(10000)
+        }
+    );
+
+    if (!verificationResponse.ok) {
+        throw new Error("Verification service error.");
+    }
+
+    const verificationResult =
+        await verificationResponse.json();
+
+    if (verificationResult.success !== true) {
+        console.warn("Turnstile verification failed.");
+
+        return respond(
+            403,
+            false,
+            "Human verification failed. Please try again."
+        );
+    }
+
+    console.log("Turnstile verification successful.");
+
+} catch (error) {
+    console.error("Turnstile service unavailable.");
+
+    return respond(
+        503,
+        false,
+        "Verification temporarily unavailable. Please try again."
+    );
+}
     // 8. PREPARE DATABASE RECORD
 
     const enquiryRecord = {
