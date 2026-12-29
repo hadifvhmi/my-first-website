@@ -198,6 +198,8 @@ button:focus-visible {
 ================================ */
 
 .hero {
+    position: relative;
+    overflow: hidden;
     min-height: calc(100vh - 90px);
     display: flex;
     align-items: center;
@@ -206,7 +208,34 @@ button:focus-visible {
 }
 
 .hero-content {
+    position: relative;
+    z-index: 3;
     max-width: 1100px;
+    min-width: 0;
+}
+
+.hero-graphic {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    top: 0;
+    width: 45%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+.hero-graphic img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    border: 0;
+    box-shadow: none;
 }
 
 .hero-label {
@@ -223,6 +252,8 @@ button:focus-visible {
     line-height: 1;
     letter-spacing: -0.04em;
     margin-bottom: 32px;
+    max-width: 12ch;
+    overflow-wrap: normal;
 }
 
 .hero h1 span {
@@ -329,7 +360,48 @@ button:focus-visible {
 
 /* MOBILE RESPONSIVENESS */
 
+@media (max-width: 1100px) and (min-width: 769px) {
+
+    .hero-graphic {
+        right: 0;
+        width: 45%;
+    }
+
+    .hero-content {
+        max-width: 680px;
+    }
+
+}
+
 @media (max-width: 768px) {
+
+    .hero {
+        min-height: auto;
+        align-items: flex-start;
+        padding: 64px 0 360px;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .hero h1 {
+        max-width: 100%;
+        font-size: clamp(40px, 12vw, 64px);
+        line-height: 1.05;
+        overflow-wrap: normal;
+    }
+
+    .hero-description {
+        max-width: 100%;
+    }
+
+    .hero-graphic {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        width: min(70vw, 420px);
+    }
 
     .services-grid {
         grid-template-columns: 1fr;
