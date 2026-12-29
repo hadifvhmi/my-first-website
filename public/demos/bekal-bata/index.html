@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bekal Bata — Brick supplier in Johor | EQUIVOCAL demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header><a class="brand" href="#top"><svg aria-hidden="true" viewBox="0 0 54 44" width="47" fill="#ff601e"><path d="M0 1h33v11H0zm36 0h16v11H36zM0 16h16v11H0zm19 0h33v11H19zM0 31h33v11H0zm36 0h16v11H36z"/></svg>Bekal Bata</a>
+<nav><a href="#catalogue">Brick catalogue</a><a href="#delivery">Delivery areas</a></nav>
+<button class="basket" id="open"><svg width="19" height="21" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 2h12v18H4zM7 7h6M7 11h6M7 15h4"/></svg>Quote list <b id="count">0</b></button></header>
+<main>
+<section class="hero"><div class="intro"><small>Johor, Malaysia &nbsp; / &nbsp; Concept demo</small>
+<h1>Brick supply<span>.</span><br>Site delivery<span>.</span></h1>
+<p>Compare finishes, check pallet quantities and request a delivered price for your site in Johor.</p>
+<a class="cta" href="#catalogue">Browse bricks <i>↓</i></a></div>
+<img src="wall.webp" alt="Sunlight falling across a perforated terracotta brick screen"></section>
+<section class="block" id="catalogue">
+<div class="heading"><h2>Brick catalogue<span>.</span></h2>
+<label class="search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input id="search" type="search" placeholder="Search by name, finish or code" aria-label="Search bricks"></label></div>
+<div id="filters" aria-label="Filter bricks"></div>
+<div id="grid"></div>
+<p class="note">Dimensions are shown as length × width × height. All specifications and pack sizes are illustrative. Confirm details with your supplier before ordering.</p>
+</section>
+<section id="delivery" class="block"><div><small>Site logistics</small><h2>Delivery areas<span>.</span></h2><p>Sample coverage for southern Johor. Select your area in the quote list to request the transport cost and earliest delivery date.</p></div>
+<div><h3>Sample delivery routes</h3><p>Johor Bahru · Iskandar Puteri · Pasir Gudang · Kulai · Skudai · Senai</p><h3>Outside these areas?</h3><p>Choose “Other area” and enter the site town. Coverage will need confirmation.</p></div></section>
+</main>
+<footer><div><strong>Bekal Bata</strong><p>A fictional supplier demo by EQUIVOCAL. AI-generated imagery and sample data. No orders are placed.</p></div><a href="#top">Back to top ↑</a></footer>
+<dialog id="cart" aria-labelledby="title"><button id="close" aria-label="Close quote list">×</button><h2 id="title">Quote list<span>.</span></h2>
+<div id="lines"></div>
+<p id="total"></p><button class="under" id="browse">Continue browsing</button>
+<form id="request">
+<label>Delivery area<select id="area" required><option value="">Choose a town</option><option>Johor Bahru</option><option>Iskandar Puteri</option><option>Pasir Gudang</option><option>Kulai</option><option>Skudai</option><option>Senai</option><option>Other area</option></select></label>
+<label id="otherLabel" hidden>Site town<input id="other" maxlength="64" pattern=".*\S.*" placeholder="Town and state"></label>
+<label>Site notes (optional)<textarea id="notes" rows="2" maxlength="250" placeholder="Preferred date or access constraints"></textarea></label>
+<button class="cta">Review enquiry <i>→</i></button></form>
+<section id="review" hidden><h3>WhatsApp draft</h3><textarea id="draft" aria-label="Quote draft" rows="10" readonly></textarea>
+<p class="note">Demo only. WhatsApp will ask you to choose a recipient. No supplier is connected and nothing is sent automatically.</p>
+<a class="cta" id="wa" target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a> <button id="copy" class="under">Copy text</button></section>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script></body></html>
