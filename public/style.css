@@ -535,6 +535,10 @@ button:focus-visible {
     gap: 32px;
 }
 
+.projects-grid .eq-work {
+    grid-column: 1 / -1;
+}
+
 /* Project cards */
 
 .project-card {
