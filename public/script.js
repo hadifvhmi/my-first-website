@@ -44,7 +44,6 @@ const formMessage = document.getElementById("form-message");
 
 enquiryForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-console.log("TEST 1: Form submission triggered");
 
     const name = document.getElementById("name").value.trim();
 
@@ -143,7 +142,6 @@ try {
 
     formMessage.textContent = "Sending enquiry...";
     formMessage.className = "";
-    console.log("TEST 2: Sending data to backend");
 
 const response = await fetch(
     "/api/enquiry",
@@ -172,16 +170,12 @@ const result = await response.json();
     formMessage.textContent = result.message;
     formMessage.className = "success";
 
-    console.log("Backend confirmation:", result);
-
 } catch (error) {
 
     formMessage.textContent = error.message ||
         "Unable to submit enquiry. Please try again.";
 
     formMessage.className = "error";
-
-    console.error("Submission error:", error);
 
 } finally {
 
@@ -192,32 +186,3 @@ const result = await response.json();
 
 }
 });
-// ================================
-// BACKEND CONNECTION TEST
-// ================================
-
-async function testBackend() {
-
-    try {
-
-        const response = await fetch(
-            "/.netlify/functions/test"
-        );
-
-        if (!response.ok) {
-            throw new Error("Backend connection failed");
-        }
-
-        const data = await response.json();
-
-        console.log("Backend response:", data);
-
-    } catch (error) {
-
-        console.error("Connection error:", error);
-
-    }
-
-}
-
-testBackend();

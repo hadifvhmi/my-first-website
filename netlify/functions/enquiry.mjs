@@ -47,6 +47,17 @@ try {
     return respond(400, false, "Invalid JSON data.");
 }
 
+    if (enquiry === null ||
+        typeof enquiry !== "object" ||
+        Array.isArray(enquiry)) {
+
+        return respond(
+            400,
+            false,
+            "Request body must be a JSON object."
+        );
+    }
+
     // 4. CHECK REQUIRED FIELDS
 
     const fields = [
