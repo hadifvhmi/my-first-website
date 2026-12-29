@@ -5,7 +5,8 @@
 
 @font-face {
     font-family: "Archivo";
-    src: url("./assets/fonts/archivo-variable.ttf") format("truetype");
+    src: url("./assets/fonts/archivo-variable.woff2") format("woff2"),
+         url("./assets/fonts/archivo-variable.ttf") format("truetype");
     font-style: normal;
     font-weight: 100 900;
     font-stretch: 62.5% 125%;
@@ -14,7 +15,8 @@
 
 @font-face {
     font-family: "DM Sans";
-    src: url("./assets/fonts/dm-sans-variable.ttf") format("truetype");
+    src: url("./assets/fonts/dm-sans-variable.woff2") format("woff2"),
+         url("./assets/fonts/dm-sans-variable.ttf") format("truetype");
     font-style: normal;
     font-weight: 100 1000;
     font-stretch: normal;

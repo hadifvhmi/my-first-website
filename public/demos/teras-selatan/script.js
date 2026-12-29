@@ -35,6 +35,8 @@ function render(category){
  if(category!=='All'&&type!==category)return
  const card=add(el('grid'),'button','')
  const image=add(card,'img','')
+ image.loading='lazy'
+ image.decoding='async'
  image.src=i+'.webp'
  image.alt=alt
  add(card,'small',type+' / '+town+' / '+year)

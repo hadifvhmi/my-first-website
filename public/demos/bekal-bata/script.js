@@ -66,6 +66,8 @@ function render(){
  const card=node(grid,'article')
  const visual=node(card,'div','','visual')
  const image=node(visual,'img')
+ image.loading='lazy'
+ image.decoding='async'
  image.src=p.src
  image.alt=p.finish+' brick'
  node(visual,'div',p.code,'code')
