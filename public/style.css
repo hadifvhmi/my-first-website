@@ -744,3 +744,19 @@ html {
 .cf-turnstile {
     margin-bottom: 24px;
 }
+/* EQUIVOCAL NAVBAR LOGO */
+
+.navbar .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 64px;
+    overflow: hidden;
+}
+
+.navbar-logo {
+    display: block;
+    width: 80px;
+    height: auto;
+transform: translateY(5px) scale(2.2);}
