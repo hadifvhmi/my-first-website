@@ -26,7 +26,10 @@
     --black: #000000;
     --white: #FFFFFF;
     --lime: #D2FF1D;
-    --petrol: #004B4F;
+    --charcoal: #141414;
+    --graphite: #333333;
+    --light-grey: #BDBDBD;
+    --error: #FF6666;
 
     /* Typography */
     --font-heading: "Archivo", "Arial Black", Arial, sans-serif;
@@ -125,7 +128,15 @@ a {
 }
 
 .btn-primary:hover {
-    background-color: var(--white);
+    background-color: var(--charcoal);
+    color: var(--white);
+}
+
+.btn-primary:focus-visible,
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
 }
 /* ================================
    NAVIGATION BAR
@@ -134,7 +145,7 @@ a {
 .navbar {
     width: 100%;
     background-color: var(--black);
-    border-bottom: 1px solid #333333;
+    border-bottom: 1px solid var(--graphite);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -178,7 +189,8 @@ a {
 
 /* Hover effect */
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a:focus-visible {
     color: var(--lime);
 }
 /* ================================
@@ -220,7 +232,7 @@ a {
 .hero-description {
     max-width: 550px;
     font-size: 20px;
-    color: #CCCCCC;
+    color: var(--light-grey);
     margin-bottom: 40px;
 }
 
@@ -233,7 +245,7 @@ a {
 
 .services {
     padding: 120px 0;
-    border-top: 1px solid #333333;
+    border-top: 1px solid var(--graphite);
 }
 
 .section-label {
@@ -266,12 +278,13 @@ a {
 /* SERVICE CARDS */
 
 .service-card {
-    border: 1px solid #333333;
+    border: 1px solid var(--graphite);
     padding: 48px;
     transition: border-color 0.3s ease;
 }
 
-.service-card:hover {
+.service-card:hover,
+.service-card:focus-within {
     border-color: var(--lime);
 }
 
@@ -295,7 +308,7 @@ a {
 /* SERVICE DESCRIPTION */
 
 .service-card p {
-    color: #CCCCCC;
+    color: var(--light-grey);
     margin-bottom: 32px;
 }
 
@@ -309,7 +322,7 @@ a {
 /* DEVELOPMENT STATUS */
 
 .service-status {
-    color: #999999;
+    color: var(--light-grey);
     font-size: 13px;
     letter-spacing: 2px;
 }
@@ -336,7 +349,7 @@ a {
 ================================ */
 
 .about {
-    background-color: var(--petrol);
+    background-color: var(--black);
     padding: 120px 0;
 }
 
@@ -368,7 +381,7 @@ a {
 .about-content p {
     font-size: 20px;
     line-height: 1.7;
-    color: var(--white);
+    color: var(--light-grey);
     margin-bottom: 24px;
 }
 
@@ -424,12 +437,13 @@ a {
 /* Project cards */
 
 .project-card {
-    border: 1px solid #333333;
+    border: 1px solid var(--graphite);
     overflow: hidden;
     transition: border-color 0.3s ease;
 }
 
-.project-card:hover {
+.project-card:hover,
+.project-card:focus-within {
     border-color: var(--lime);
 }
 
@@ -449,7 +463,7 @@ a {
 }
 
 .project-two {
-    background-color: var(--petrol);
+    background-color: var(--charcoal);
     color: var(--white);
 }
 
@@ -483,12 +497,12 @@ a {
 }
 
 .project-description {
-    color: #CCCCCC;
+    color: var(--light-grey);
     margin-bottom: 24px;
 }
 
 .project-status {
-    color: #999999;
+    color: var(--light-grey);
     font-size: 12px;
     letter-spacing: 2px;
 }
@@ -516,7 +530,7 @@ a {
 
 .contact {
     padding: 120px 0;
-    border-top: 1px solid #333333;
+    border-top: 1px solid var(--graphite);
 }
 
 .contact-grid {
@@ -538,7 +552,7 @@ a {
 }
 
 .contact-heading p {
-    color: #CCCCCC;
+    color: var(--light-grey);
     max-width: 400px;
 }
 
@@ -554,6 +568,7 @@ a {
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 8px;
+    color: var(--white);
 }
 
 /* INPUT FIELDS */
@@ -564,13 +579,24 @@ a {
     width: 100%;
     background-color: var(--black);
     color: var(--white);
-    border: 1px solid #444444;
+    border: 1px solid var(--light-grey);
     border-radius: 0;
     padding: 16px;
     margin-bottom: 24px;
     font-family: var(--font-body);
     font-weight: 400;
     font-size: 16px;
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+    color: var(--light-grey);
+    opacity: 1;
+}
+
+.contact-form select option {
+    color: var(--white);
+    background-color: var(--charcoal);
 }
 
 /* INPUT INTERACTION */
@@ -590,6 +616,8 @@ a {
 
 .contact-form button {
     width: 100%;
+    background-color: var(--lime);
+    color: var(--black);
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 16px;
@@ -620,8 +648,10 @@ a {
 ================================ */
 
 .footer {
-    background-color: var(--black);
-    border-top: 1px solid #333333;
+    width: 100%;
+    background-color: var(--lime);
+    color: var(--black);
+    border-top: 1px solid var(--black);
     padding: 80px 0 32px;
 }
 
@@ -639,11 +669,11 @@ a {
 }
 
 .footer-brand span {
-    color: var(--lime);
+    color: var(--black);
 }
 
 .footer-brand p {
-    color: #999999;
+    color: var(--black);
     font-size: 16px;
 }
 
@@ -660,17 +690,25 @@ a {
 }
 
 .footer-links a {
-    color: #CCCCCC;
+    color: var(--black);
     font-size: 16px;
     transition: color 0.3s ease;
 }
 
 .footer-links a:hover {
-    color: var(--lime);
+    color: var(--black);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.footer-links a:focus-visible,
+.footer-bottom a:focus-visible {
+    outline: 2px solid var(--black);
+    outline-offset: 3px;
 }
 
 .footer-links p {
-    color: #999999;
+    color: var(--black);
     font-size: 16px;
 }
 
@@ -679,17 +717,18 @@ a {
     justify-content: space-between;
     align-items: center;
     padding-top: 32px;
-    border-top: 1px solid #333333;
+    border-top: 1px solid var(--black);
 }
 
 .footer-bottom p {
     font-size: 14px;
-    color: #999999;
+    color: var(--black);
 }
 
 .footer-bottom a {
-    color: var(--lime);
+    color: var(--black);
     font-size: 14px;
+    text-decoration: underline;
 }
 
 /* MOBILE RESPONSIVENESS */
@@ -776,7 +815,7 @@ html {
 }
 
 #form-message.error {
-    color: #FF6666;
+    color: var(--error);
 }
 
 #form-message.success {
