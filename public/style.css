@@ -398,7 +398,8 @@ button:focus-visible {
     .hero {
         min-height: auto;
         align-items: flex-start;
-        padding: 64px 0 360px;
+        flex-direction: column;
+        padding: 64px 0 48px;
     }
 
     .hero-content {
@@ -407,20 +408,26 @@ button:focus-visible {
 
     .hero h1 {
         max-width: 100%;
-        font-size: clamp(40px, 12vw, 64px);
+        font-size: clamp(30px, 9.75vw, 64px);
+        font-stretch: 112.5%;
         line-height: 1.05;
+        letter-spacing: -0.055em;
         overflow-wrap: normal;
     }
 
     .hero-description {
         max-width: 100%;
+        margin-bottom: 24px;
     }
 
     .hero-graphic {
+        position: relative;
         top: auto;
-        right: 0;
+        right: auto;
         bottom: 0;
-        width: min(70vw, 420px);
+        width: min(calc(88vw - 42px), 640px);
+        margin: 32px auto 0;
+        justify-content: center;
     }
 
     .services-grid {
