@@ -319,6 +319,17 @@ button:focus-visible {
     border-color: var(--lime);
 }
 
+/* SERVICE CARD HEADER */
+
+.service-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    height: 133px;
+    margin-bottom: 24px;
+}
+
 /* SERVICE NUMBER */
 
 .service-number {
@@ -326,7 +337,16 @@ button:focus-visible {
     color: var(--lime);
     font-size: 64px;
     font-weight: 900;
-    margin-bottom: 48px;
+    line-height: 1;
+}
+
+/* SERVICE GRAPHIC */
+
+.service-graphic {
+    display: block;
+    width: clamp(180px, 15vw, 200px);
+    height: auto;
+    flex-shrink: 0;
 }
 
 /* SERVICE TITLE */
@@ -409,6 +429,15 @@ button:focus-visible {
 
     .service-card {
         padding: 28px;
+    }
+
+    .service-card-header {
+        height: 133px;
+        gap: 16px;
+    }
+
+    .service-graphic {
+        width: clamp(120px, 42vw, 200px);
     }
 
     .services {

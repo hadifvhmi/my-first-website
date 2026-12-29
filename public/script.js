@@ -34,6 +34,55 @@ navLinks.querySelectorAll("a").forEach(function (link) {
     });
 
 });
+
+// Load animated service graphics when their cards enter the viewport
+
+const serviceCards = document.querySelectorAll(".service-card[data-graphic]");
+
+function loadServiceGraphic(card) {
+
+    const graphic = card.querySelector(".service-graphic");
+
+    if (!graphic || !graphic.dataset.src) {
+        return;
+    }
+
+    graphic.src = graphic.dataset.src;
+    delete graphic.dataset.src;
+
+}
+
+if (typeof window.IntersectionObserver === "function") {
+
+    const serviceGraphicObserver = new IntersectionObserver(
+        function (entries, observer) {
+
+            entries.forEach(function (entry) {
+
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                loadServiceGraphic(entry.target);
+                observer.unobserve(entry.target);
+
+            });
+
+        },
+        {
+            threshold: 0.01
+        }
+    );
+
+    serviceCards.forEach(function (card) {
+        serviceGraphicObserver.observe(card);
+    });
+
+} else {
+
+    serviceCards.forEach(loadServiceGraphic);
+
+}
 // ================================
 // FORM VALIDATION
 // ================================
