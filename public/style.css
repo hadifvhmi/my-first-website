@@ -955,6 +955,11 @@ button:focus-visible {
     text-decoration-thickness: 2px;
 }
 
+.footer-email {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .footer-links a:focus-visible,
 .footer-bottom a:focus-visible {
     outline: 2px solid var(--black);
