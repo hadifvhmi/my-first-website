@@ -47,6 +47,10 @@
 
 <body>
 
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
     <!-- NAVIGATION BAR -->
 
   <header class="navbar">
@@ -92,7 +96,7 @@
 
     <!-- MAIN CONTENT -->
 
-    <main>
+    <main id="main-content" tabindex="-1">
         <section id="home" class="hero">
 
     <div class="container">
@@ -286,7 +290,17 @@
 
         <div class="projects-grid">
 
-            <div class="eq-work" role="region" aria-label="Selected projects" aria-roledescription="carousel" tabindex="0">
+            <div class="eq-work"
+                 role="region"
+                 aria-label="Selected projects"
+                 aria-roledescription="carousel"
+                 aria-describedby="project-carousel-instructions"
+                 tabindex="0">
+
+                <p id="project-carousel-instructions" class="sr-only">
+                    Use the left and right arrow keys to change projects.
+                    You can also use the previous and next buttons or swipe.
+                </p>
 
                 <div class="eq-window">
 
@@ -462,74 +476,92 @@
 
             </div>
             <form id="enquiry-form" class="contact-form" novalidate>
-                <label for="name">Full Name</label>
+                <div class="form-field form-field-name">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        autocomplete="name"
+                        name="name"
+                        placeholder="Your full name"
+                        aria-describedby="name-error"
+                        required
+                    >
+                    <p id="name-error" class="field-error" hidden></p>
+                </div>
 
-                <input
-                    type="text"
-                    id="name"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Your full name"
-                    required
-                >
+                <div class="form-field form-field-company">
+                    <label for="company">Company Name</label>
+                    <input
+                        type="text"
+                        id="company"
+                        autocomplete="organization"
+                        name="company"
+                        placeholder="Your company name"
+                        aria-describedby="company-error"
+                        required
+                    >
+                    <p id="company-error" class="field-error" hidden></p>
+                </div>
 
-                <label for="company">Company Name</label>
+                <div class="form-field form-field-phone">
+                    <label for="phone">WhatsApp Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        autocomplete="tel"
+                        name="phone"
+                        placeholder="+60 12 345 6789"
+                        aria-describedby="phone-error"
+                        required
+                    >
+                    <p id="phone-error" class="field-error" hidden></p>
+                </div>
 
-                <input
-                    type="text"
-                    id="company"
-                    autocomplete="organization"
-                    name="company"
-                    placeholder="Your company name"
-                    required
-                >
+                <div class="form-field form-field-email">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        autocomplete="email"
+                        name="email"
+                        placeholder="you@company.com"
+                        aria-describedby="email-error"
+                        required
+                    >
+                    <p id="email-error" class="field-error" hidden></p>
+                </div>
 
-                <label for="phone">WhatsApp Number</label>
+                <div class="form-field form-field-industry">
+                    <label for="industry">Industry</label>
+                    <select id="industry"
+                            name="industry"
+                            aria-describedby="industry-error"
+                            required>
+                        <option value="">Select your industry</option>
+                        <option value="contractor">
+                            Construction Contractor
+                        </option>
+                        <option value="supplier">
+                            Building Material Supplier
+                        </option>
+                        <option value="other">Other</option>
+                    </select>
+                    <p id="industry-error" class="field-error" hidden></p>
+                </div>
 
-                <input
-                    type="tel"
-                    id="phone"
-                    autocomplete="tel"
-                    name="phone"
-                    placeholder="+60 12 345 6789"
-                    required
-                >
-
-                <label for="email">Email Address</label>
-
-                <input
-                    type="email"
-                    id="email"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="you@company.com"
-                    required
-                >
-
-                <label for="industry">Industry</label>
-
-                <select id="industry" name="industry" required>
-
-                    <option value="">Select your industry</option>
-                    <option value="contractor">
-                        Construction Contractor
-                    </option>
-                    <option value="supplier">
-                        Building Material Supplier
-                    </option>
-                    <option value="other">Other</option>
-
-                </select>
-
-                <label for="message">Business Requirements</label>
-
-                <textarea
-                    id="message"
-                    name="message"
-                    rows="5"
-                    placeholder="Tell us about your requirements"
-                    required
-                ></textarea>
+                <div class="form-field form-field-message">
+                    <label for="message">Business Requirements</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="5"
+                        placeholder="Tell us about your requirements"
+                        aria-describedby="message-error"
+                        required
+                    ></textarea>
+                    <p id="message-error" class="field-error" hidden></p>
+                </div>
 <!-- Human verification -->
 
 <div

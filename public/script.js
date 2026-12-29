@@ -6,17 +6,29 @@
 
 const menuToggle = document.getElementById("menu-toggle");
 const navLinks = document.getElementById("nav-links");
+const skipLink = document.querySelector(".skip-link");
+const mainContent = document.getElementById("main-content");
 
 // Open and close mobile navigation
 
-menuToggle.addEventListener("click", function () {
-
-    const isOpen = navLinks.classList.toggle("active");
-
+function setMenuState(isOpen) {
+    navLinks.classList.toggle("active", isOpen);
     menuToggle.setAttribute("aria-expanded", String(isOpen));
-
     menuToggle.textContent = isOpen ? "✕" : "☰";
+}
 
+menuToggle.addEventListener("click", function () {
+    setMenuState(!navLinks.classList.contains("active"));
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" ||
+        !navLinks.classList.contains("active")) {
+        return;
+    }
+
+    setMenuState(false);
+    menuToggle.focus();
 });
 
 // Close menu after selecting a link
@@ -25,14 +37,16 @@ navLinks.querySelectorAll("a").forEach(function (link) {
 
     link.addEventListener("click", function () {
 
-        navLinks.classList.remove("active");
-
-        menuToggle.setAttribute("aria-expanded", "false");
-
-        menuToggle.textContent = "☰";
+        setMenuState(false);
 
     });
 
+});
+
+skipLink.addEventListener("click", function (event) {
+    event.preventDefault();
+    mainContent.focus();
+    mainContent.scrollIntoView();
 });
 
 // Load animated service graphics when their cards enter the viewport
@@ -91,6 +105,72 @@ const enquiryForm = document.getElementById("enquiry-form");
 
 const formMessage = document.getElementById("form-message");
 
+const enquiryFields = {
+    name: document.getElementById("name"),
+    company: document.getElementById("company"),
+    phone: document.getElementById("phone"),
+    email: document.getElementById("email"),
+    industry: document.getElementById("industry"),
+    message: document.getElementById("message")
+};
+
+function setFieldError(fieldName, message) {
+    const field = enquiryFields[fieldName];
+    const error = document.getElementById(fieldName + "-error");
+
+    field.setAttribute("aria-invalid", "true");
+    error.textContent = message;
+    error.hidden = false;
+}
+
+function clearFieldError(fieldName) {
+    const field = enquiryFields[fieldName];
+    const error = document.getElementById(fieldName + "-error");
+
+    field.removeAttribute("aria-invalid");
+    error.textContent = "";
+    error.hidden = true;
+}
+
+function getFieldError(fieldName) {
+    const field = enquiryFields[fieldName];
+    const value = field.value.trim();
+
+    if (!value) {
+        return "This field is required.";
+    }
+
+    if (fieldName === "email" && !field.validity.valid) {
+        return "Please enter a valid email address.";
+    }
+
+    if (fieldName === "phone") {
+        const cleanPhone = value.replace(/[\s-]/g, "");
+        const phonePattern = /^(?:\+?60|0)1\d{8,9}$/;
+
+        if (!phonePattern.test(cleanPhone)) {
+            return "Please enter a valid Malaysian mobile number.";
+        }
+    }
+
+    if (fieldName === "message" && value.length < 10) {
+        return "Please provide more details about your requirements.";
+    }
+
+    return "";
+}
+
+Object.keys(enquiryFields).forEach(function (fieldName) {
+    const field = enquiryFields[fieldName];
+    const eventName = field.tagName === "SELECT" ? "change" : "input";
+
+    field.addEventListener(eventName, function () {
+        if (!getFieldError(fieldName)) {
+            clearFieldError(fieldName);
+        }
+    });
+});
+
 enquiryForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
@@ -105,17 +185,32 @@ enquiryForm.addEventListener("submit", async function (event) {
     const industry = document.getElementById("industry").value;
 
     const message = document.getElementById("message").value.trim();
+    const fieldNames = ["name", "company", "phone", "email",
+        "industry", "message"];
+    const invalidFields = [];
+
+    fieldNames.forEach(clearFieldError);
 
     // Check empty fields
 
     if (!name || !company || !phone ||
         !email || !industry || !message) {
 
+        fieldNames.forEach(function (fieldName) {
+            const fieldError = getFieldError(fieldName);
+
+            if (fieldError) {
+                setFieldError(fieldName, fieldError);
+                invalidFields.push(fieldName);
+            }
+        });
+
         formMessage.textContent =
             "Please complete all required fields.";
 
         formMessage.className = "error";
 
+        enquiryFields[invalidFields[0]].focus();
         return;
     }
 
@@ -123,11 +218,15 @@ enquiryForm.addEventListener("submit", async function (event) {
 
     if (!document.getElementById("email").validity.valid) {
 
+        setFieldError("email",
+            "Please enter a valid email address.");
+
         formMessage.textContent =
             "Please enter a valid email address.";
 
         formMessage.className = "error";
 
+        enquiryFields.email.focus();
         return;
     }
 
@@ -139,11 +238,15 @@ enquiryForm.addEventListener("submit", async function (event) {
 
     if (!phonePattern.test(cleanPhone)) {
 
+        setFieldError("phone",
+            "Please enter a valid Malaysian mobile number.");
+
         formMessage.textContent =
             "Please enter a valid Malaysian mobile number.";
 
         formMessage.className = "error";
 
+        enquiryFields.phone.focus();
         return;
     }
 
@@ -151,11 +254,15 @@ enquiryForm.addEventListener("submit", async function (event) {
 
     if (message.length < 10) {
 
+        setFieldError("message",
+            "Please provide more details about your requirements.");
+
         formMessage.textContent =
             "Please provide more details about your requirements.";
 
         formMessage.className = "error";
 
+        enquiryFields.message.focus();
         return;
     }
 

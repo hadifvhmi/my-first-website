@@ -19,7 +19,7 @@ document.querySelectorAll('.eq-work').forEach(root=>{
    card.querySelector('a').tabIndex=n===i?0:-1
   })
   label.textContent=num(i+1)+' / '+num(cards.length)
-  label.setAttribute('aria-label',label.textContent+' '+cards[i].querySelector('h3').textContent)
+  label.setAttribute('aria-label',label.textContent+' '+cards[i].querySelector('h2,h3').textContent)
   bar.style.width=(100/cards.length)+'%'
   bar.style.transform='translateX('+(i*100)+'%)'
  }
