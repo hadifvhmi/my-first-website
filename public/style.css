@@ -3,6 +3,24 @@
    Brand Manual V3
 ================================ */
 
+@font-face {
+    font-family: "Archivo";
+    src: url("./assets/fonts/archivo-variable.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-stretch: 62.5% 125%;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    src: url("./assets/fonts/dm-sans-variable.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 1000;
+    font-stretch: normal;
+    font-display: swap;
+}
+
 :root {
     /* Brand colours */
     --black: #000000;
@@ -11,8 +29,8 @@
     --petrol: #004B4F;
 
     /* Typography */
-    --font-heading: 'Horizon', 'Arial Black', sans-serif;
-    --font-body: 'Canva Sans', Arial, sans-serif;
+    --font-heading: "Archivo", "Arial Black", Arial, sans-serif;
+    --font-body: "DM Sans", "Segoe UI", Arial, sans-serif;
 
     /* Spacing */
     --space-small: 8px;
@@ -40,15 +58,34 @@ body {
     background-color: var(--black);
     color: var(--white);
     font-family: var(--font-body);
+    font-weight: 400;
     line-height: 1.6;
 }
 
 /* Headings */
 
-h1, h2, h3 {
+h1 {
     font-family: var(--font-heading);
-    text-transform: uppercase;
     font-weight: 900;
+    font-stretch: 125%;
+    text-transform: uppercase;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-stretch: 112.5%;
+    text-transform: uppercase;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.hero h1 {
+    font-weight: 900;
+    font-stretch: 125%;
+    text-transform: uppercase;
 }
 
 /* Paragraphs */
@@ -81,7 +118,8 @@ a {
     padding: 16px 32px;
     border: none;
     border-radius: 0;
-    font-weight: bold;
+    font-family: var(--font-body);
+    font-weight: 700;
     cursor: pointer;
     transition: background-color 0.3s ease;
 }
@@ -131,6 +169,7 @@ a {
 /* Individual links */
 
 .nav-links a {
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
     color: var(--white);
@@ -159,9 +198,10 @@ a {
 }
 
 .hero-label {
+    font-family: var(--font-body);
     color: var(--lime);
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 700;
     letter-spacing: 3px;
     margin-bottom: 32px;
 }
@@ -197,9 +237,10 @@ a {
 }
 
 .section-label {
+    font-family: var(--font-body);
     color: var(--lime);
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 700;
     letter-spacing: 3px;
     margin-bottom: 24px;
 }
@@ -509,8 +550,9 @@ a {
 }
 
 .contact-form label {
+    font-family: var(--font-body);
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 600;
     margin-bottom: 8px;
 }
 
@@ -527,6 +569,7 @@ a {
     padding: 16px;
     margin-bottom: 24px;
     font-family: var(--font-body);
+    font-weight: 400;
     font-size: 16px;
 }
 
@@ -547,6 +590,8 @@ a {
 
 .contact-form button {
     width: 100%;
+    font-family: var(--font-body);
+    font-weight: 700;
     font-size: 16px;
     padding: 20px;
 }
