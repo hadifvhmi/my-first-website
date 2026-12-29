@@ -661,11 +661,62 @@ button:focus-visible {
     max-width: 400px;
 }
 
+/* WHAT HAPPENS NEXT */
+
+.contact-next {
+    margin-top: 48px;
+    max-width: 440px;
+}
+
+.contact-next h3 {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+}
+
+.contact-step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 20px;
+}
+
+.contact-step:last-child {
+    margin-bottom: 0;
+}
+
+.contact-step-number {
+    color: var(--lime);
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.contact-step h4 {
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.contact-step p {
+    color: var(--light-grey);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
 /* FORM LAYOUT */
 
 .contact-form {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    row-gap: 0;
 }
 
 .contact-form label {
@@ -674,6 +725,84 @@ button:focus-visible {
     font-weight: 600;
     margin-bottom: 8px;
     color: var(--white);
+}
+
+.contact-form label[for="name"],
+.contact-form input#name {
+    grid-column: 1;
+}
+
+.contact-form label[for="company"],
+.contact-form input#company {
+    grid-column: 2;
+}
+
+.contact-form label[for="name"],
+.contact-form label[for="company"] {
+    grid-row: 1;
+}
+
+.contact-form input#name,
+.contact-form input#company {
+    grid-row: 2;
+}
+
+.contact-form label[for="phone"],
+.contact-form input#phone {
+    grid-column: 1;
+}
+
+.contact-form label[for="email"],
+.contact-form input#email {
+    grid-column: 2;
+}
+
+.contact-form label[for="phone"],
+.contact-form label[for="email"] {
+    grid-row: 3;
+}
+
+.contact-form input#phone,
+.contact-form input#email {
+    grid-row: 4;
+}
+
+.contact-form label[for="industry"],
+.contact-form select#industry,
+.contact-form label[for="message"],
+.contact-form textarea#message,
+.contact-form .cf-turnstile,
+.contact-form button,
+.contact-form #form-message {
+    grid-column: 1 / -1;
+}
+
+.contact-form label[for="industry"] {
+    grid-row: 5;
+}
+
+.contact-form select#industry {
+    grid-row: 6;
+}
+
+.contact-form label[for="message"] {
+    grid-row: 7;
+}
+
+.contact-form textarea#message {
+    grid-row: 8;
+}
+
+.contact-form .cf-turnstile {
+    grid-row: 9;
+}
+
+.contact-form button {
+    grid-row: 10;
+}
+
+.contact-form #form-message {
+    grid-row: 11;
 }
 
 /* INPUT FIELDS */
@@ -729,6 +858,11 @@ button:focus-visible {
     padding: 20px;
 }
 
+.contact-form .cf-turnstile {
+    width: 100%;
+    margin-bottom: 0;
+}
+
 .contact-form button:disabled {
     cursor: not-allowed;
     opacity: 0.65;
@@ -745,6 +879,21 @@ button:focus-visible {
     .contact-grid {
         grid-template-columns: 1fr;
         gap: 40px;
+    }
+
+    .contact-form {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-form label,
+    .contact-form input,
+    .contact-form select,
+    .contact-form textarea,
+    .contact-form .cf-turnstile,
+    .contact-form button,
+    .contact-form #form-message {
+        grid-column: 1 !important;
+        grid-row: auto !important;
     }
 
 }
