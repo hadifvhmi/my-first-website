@@ -101,6 +101,46 @@ if (typeof window.IntersectionObserver === "function") {
 // FORM VALIDATION
 // ================================
 
+const testingTurnstileSiteKey =
+    "1x00000000000000000000AA";
+const productionTurnstileSiteKey =
+    "0x4AAAAAAHIyo3YGMdHgRfc-";
+const localTurnstileHostnames =
+    ["localhost", "127.0.0.1", "[::1]"];
+const turnstileSiteKey =
+    localTurnstileHostnames.includes(window.location.hostname)
+        ? testingTurnstileSiteKey
+        : productionTurnstileSiteKey;
+const turnstileContainer =
+    document.getElementById("turnstile-widget");
+let turnstileWidgetId;
+let turnstileRenderStarted = false;
+
+function renderTurnstile() {
+    if (turnstileRenderStarted ||
+        typeof window.turnstile === "undefined") {
+        return;
+    }
+
+    turnstileRenderStarted = true;
+    turnstileWidgetId = window.turnstile.render(
+        turnstileContainer,
+        {
+            sitekey: turnstileSiteKey,
+            theme: "dark"
+        }
+    );
+}
+
+const turnstileApiScript =
+    document.getElementById("turnstile-api");
+
+if (typeof window.turnstile !== "undefined") {
+    renderTurnstile();
+} else {
+    turnstileApiScript.addEventListener("load", renderTurnstile);
+}
+
 const enquiryForm = document.getElementById("enquiry-form");
 
 const formMessage = document.getElementById("form-message");
@@ -337,7 +377,7 @@ const result = await response.json();
 
     // Reset Cloudflare Turnstile after submission
     if (typeof window.turnstile !== "undefined") {
-        window.turnstile.reset();
+        window.turnstile.reset(turnstileWidgetId);
     }
 
 }

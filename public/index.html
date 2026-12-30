@@ -39,7 +39,8 @@
     <!-- Cloudflare Turnstile -->
 
 <script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    id="turnstile-api"
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
     async
     defer>
 </script>
@@ -565,8 +566,8 @@
 <!-- Human verification -->
 
 <div
+    id="turnstile-widget"
     class="cf-turnstile"
-    data-sitekey="1x00000000000000000000AA"
     data-theme="dark">
 </div>
                 <button type="submit" class="btn-primary">
