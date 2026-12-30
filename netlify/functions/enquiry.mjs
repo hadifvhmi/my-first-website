@@ -21,6 +21,105 @@ const localTurnstileHostnames = [
 ];
 const officialCloudflareTestingSecret =
     "1x0000000000000000000000000000000AA";
+const documentedTurnstileErrorCodes = new Set([
+    "missing-input-secret",
+    "invalid-input-secret",
+    "missing-input-response",
+    "invalid-input-response",
+    "bad-request",
+    "timeout-or-duplicate",
+    "internal-error",
+    "invalid-widget-id",
+    "invalid-parsed-secret",
+    "invalid-parsed-response",
+    "invalid-json",
+    "invalid-version"
+]);
+const safeNetworkErrorCodes = new Set([
+    "ECONNABORTED",
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "EHOSTUNREACH",
+    "ENETDOWN",
+    "ENETRESET",
+    "ENETUNREACH",
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "EPIPE",
+    "ETIMEDOUT",
+    "ERR_NETWORK",
+    "UND_ERR_CONNECT",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT",
+    "UND_ERR_SOCKET"
+]);
+const timeoutNetworkErrorCodes = new Set([
+    "ETIMEDOUT",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT"
+]);
+
+function getDocumentedTurnstileErrorCodes(verificationResult) {
+    if (!verificationResult ||
+        typeof verificationResult !== "object" ||
+        !Array.isArray(verificationResult["error-codes"])) {
+        return [];
+    }
+
+    return [...new Set(
+        verificationResult["error-codes"].filter((code) =>
+            typeof code === "string" &&
+            documentedTurnstileErrorCodes.has(code)
+        )
+    )];
+}
+
+function getSafeExceptionName(error) {
+    if (error &&
+        typeof error === "object" &&
+        typeof error.name === "string" &&
+        /^[A-Za-z0-9_.-]{1,64}$/.test(error.name)) {
+        return error.name;
+    }
+
+    return "Unknown";
+}
+
+function getSafeNetworkErrorCode(error) {
+    if (error &&
+        typeof error === "object" &&
+        typeof error.code === "string" &&
+        safeNetworkErrorCodes.has(error.code)) {
+        return error.code;
+    }
+
+    return null;
+}
+
+function isTimeoutError(error) {
+    if (!error || typeof error !== "object") {
+        return false;
+    }
+
+    return error.name === "TimeoutError" ||
+        error.name === "AbortError" ||
+        (
+            typeof error.code === "string" &&
+            timeoutNetworkErrorCodes.has(error.code)
+        );
+}
+
+function logTurnstileDiagnostic(stage, details = {}) {
+    console.error(
+        "Turnstile diagnostic:",
+        JSON.stringify({
+            stage,
+            ...details
+        })
+    );
+}
 
 function isExplicitLocalServer() {
     return process.env.NETLIFY_DEV === "true" ||
@@ -227,6 +326,9 @@ if (
 }
 
 // Verify token with Cloudflare
+let verificationHttpStatus = null;
+let verificationStage = "cloudflare_request";
+
 try {
     const verificationResponse = await fetch(
         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
@@ -242,15 +344,33 @@ try {
             signal: AbortSignal.timeout(10000)
         }
     );
+    verificationHttpStatus = verificationResponse.status;
+    verificationStage = "cloudflare_response_received";
 
     if (!verificationResponse.ok) {
-        throw new Error("Verification service error.");
+        logTurnstileDiagnostic("cloudflare_http_error", {
+            cloudflareHttpStatus: verificationHttpStatus
+        });
+
+        return respond(
+            503,
+            false,
+            "Verification temporarily unavailable. Please try again."
+        );
     }
 
+    verificationStage = "cloudflare_json_parse";
     const verificationResult =
         await verificationResponse.json();
+    verificationStage = "cloudflare_result_processing";
+    const documentedErrorCodes =
+        getDocumentedTurnstileErrorCodes(verificationResult);
 
     if (verificationResult.success !== true) {
+        logTurnstileDiagnostic("cloudflare_verification_failed", {
+            cloudflareHttpStatus: verificationHttpStatus,
+            cloudflareErrorCodes: documentedErrorCodes
+        });
         console.warn("Turnstile verification failed.");
 
         return respond(
@@ -260,10 +380,14 @@ try {
         );
     }
 
+    verificationStage = "hostname_configuration";
     const allowedTurnstileHostnames =
         getTurnstileAllowedHostnames();
 
     if (!allowedTurnstileHostnames) {
+        logTurnstileDiagnostic("hostname_configuration_missing", {
+            cloudflareHttpStatus: verificationHttpStatus
+        });
         console.error("Turnstile hostname configuration missing.");
 
         return respond(
@@ -273,6 +397,7 @@ try {
         );
     }
 
+    verificationStage = "hostname_validation";
     const verificationHostname =
         verificationResult.hostname;
     const isExampleHostname =
@@ -289,6 +414,9 @@ try {
             !allowExampleHostname
         )
     ) {
+        logTurnstileDiagnostic("hostname_validation_failed", {
+            cloudflareHttpStatus: verificationHttpStatus
+        });
         console.warn("Turnstile hostname validation failed.");
 
         return respond(
@@ -298,9 +426,19 @@ try {
         );
     }
 
+    verificationStage = "complete";
+    logTurnstileDiagnostic("complete", {
+        cloudflareHttpStatus: verificationHttpStatus
+    });
     console.log("Turnstile verification successful.");
 
 } catch (error) {
+    logTurnstileDiagnostic(verificationStage, {
+        cloudflareHttpStatus: verificationHttpStatus,
+        exceptionName: getSafeExceptionName(error),
+        networkErrorCode: getSafeNetworkErrorCode(error),
+        timeoutDetected: isTimeoutError(error)
+    });
     console.error("Turnstile service unavailable.");
 
     return respond(
