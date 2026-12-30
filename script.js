@@ -111,7 +111,7 @@ console.log("TEST 1: Form submission triggered");
         return;
     }
 
-    
+
 
    // Prepare enquiry data
 

@@ -306,7 +306,7 @@ enquiryForm.addEventListener("submit", async function (event) {
         return;
     }
 
-    
+
 
    // Prepare enquiry data
 
