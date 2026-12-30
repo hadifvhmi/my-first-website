@@ -348,8 +348,13 @@ try {
     verificationStage = "cloudflare_response_received";
 
     if (!verificationResponse.ok) {
+        const errorResult = await verificationResponse
+            .json().catch(() => null);
+
         logTurnstileDiagnostic("cloudflare_http_error", {
-            cloudflareHttpStatus: verificationHttpStatus
+            cloudflareHttpStatus: verificationHttpStatus,
+            cloudflareErrorCodes:
+                getDocumentedTurnstileErrorCodes(errorResult)
         });
 
         return respond(
