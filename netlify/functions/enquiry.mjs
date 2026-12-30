@@ -13,6 +13,49 @@ export const config = {
         aggregateBy: ["ip", "domain"]
     }
 };
+
+const localTurnstileHostnames = [
+    "localhost",
+    "127.0.0.1",
+    "[::1]"
+];
+const officialCloudflareTestingSecret =
+    "1x0000000000000000000000000000000AA";
+
+function isExplicitLocalServer() {
+    return process.env.NETLIFY_DEV === "true" ||
+        process.env.CONTEXT === "dev";
+}
+
+function getTurnstileAllowedHostnames() {
+    const configuredHostnames =
+        process.env.TURNSTILE_ALLOWED_HOSTNAMES?.trim();
+    const isLocalServer = isExplicitLocalServer();
+
+    if (configuredHostnames) {
+        const hostnames = configuredHostnames
+            .split(",")
+            .map((hostname) => hostname.trim())
+            .filter(Boolean);
+
+        if (isLocalServer) {
+            return [
+                ...hostnames,
+                ...localTurnstileHostnames
+            ];
+        }
+
+        return hostnames.length ? hostnames : null;
+    }
+
+    return isLocalServer ? localTurnstileHostnames : null;
+}
+
+function isOfficialLocalTestingSecret(turnstileSecret) {
+    return isExplicitLocalServer() &&
+        turnstileSecret === officialCloudflareTestingSecret;
+}
+
 export default async (request) => {
     // 1. STANDARD RESPONSE FUNCTION
 
@@ -209,6 +252,44 @@ try {
 
     if (verificationResult.success !== true) {
         console.warn("Turnstile verification failed.");
+
+        return respond(
+            403,
+            false,
+            "Human verification failed. Please try again."
+        );
+    }
+
+    const allowedTurnstileHostnames =
+        getTurnstileAllowedHostnames();
+
+    if (!allowedTurnstileHostnames) {
+        console.error("Turnstile hostname configuration missing.");
+
+        return respond(
+            500,
+            false,
+            "Verification service unavailable."
+        );
+    }
+
+    const verificationHostname =
+        verificationResult.hostname;
+    const isExampleHostname =
+        verificationHostname === "example.com";
+    const allowExampleHostname =
+        isOfficialLocalTestingSecret(turnstileSecret) &&
+        isExampleHostname;
+
+    if (
+        typeof verificationHostname !== "string" ||
+        (isExampleHostname && !allowExampleHostname) ||
+        (
+            !allowedTurnstileHostnames.includes(verificationHostname) &&
+            !allowExampleHostname
+        )
+    ) {
+        console.warn("Turnstile hostname validation failed.");
 
         return respond(
             403,
