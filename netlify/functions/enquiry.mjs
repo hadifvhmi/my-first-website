@@ -525,8 +525,7 @@ if (resendKey && notificationEmail) {
 
                 body: JSON.stringify({
 
-                    from: "EQUIVOCAL <onboarding@resend.dev>",
-
+                from: "EQUIVOCAL <notifications@equivocal.my>",
                     to: [notificationEmail],
 
                     subject: "EQUIVOCAL | New Business Enquiry",
